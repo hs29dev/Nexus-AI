@@ -76,3 +76,14 @@ export const verifyUser = async (_req: Request, res: Response) => {
     return res.status(500).json({ message: 'Unable to verify user' });
   }
 };
+
+export const userLogout = (_req: Request, res: Response) => {
+  res.clearCookie(COOKIE_NAME, {
+    path: '/',
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+  });
+
+  return res.status(200).json({ message: 'OK' });
+};
