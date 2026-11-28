@@ -8,7 +8,7 @@ const cookieOptions = () => ({
   path: '/',
   httpOnly: true,
   signed: true,
-  sameSite: 'lax' as const,
+  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
   secure: process.env.NODE_ENV === 'production',
   maxAge: 7 * 24 * 60 * 60 * 1000,
 });
@@ -82,7 +82,7 @@ export const userLogout = (_req: Request, res: Response) => {
     path: '/',
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
   });
 
   return res.status(200).json({ message: 'OK' });
