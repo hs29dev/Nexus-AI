@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 import { body, validationResult, type ValidationChain } from 'express-validator';
 
+const MAX_CHAT_MESSAGE_LENGTH = 8000;
+
 const validate = (validations: ValidationChain[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -36,4 +38,17 @@ const signupValidator = [
   ...loginValidator,
 ];
 
-export { validate, loginValidator, signupValidator };
+const chatCompletionValidator = [
+  body('message')
+    .isString()
+    .withMessage('Message must be a string')
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage('Message is required')
+    .bail()
+    .isLength({ max: MAX_CHAT_MESSAGE_LENGTH })
+    .withMessage(`Message must be at most ${MAX_CHAT_MESSAGE_LENGTH} characters long`),
+];
+
+export { validate, loginValidator, signupValidator, chatCompletionValidator };
