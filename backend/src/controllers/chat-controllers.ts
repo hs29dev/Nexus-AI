@@ -7,6 +7,9 @@ import { configureGroq } from '../config/groq-config.js';
 
 const MODEL = 'openai/gpt-oss-120b';
 const MAX_CONTEXT_MESSAGES = 20;
+const SYSTEM_PROMPT = `Nexus AI's established product scope is document-based conversational querying using Retrieval-Augmented Generation (RAG).
+
+Describe only capabilities stated here or confirmed by the current implementation. Do not treat planned or implied capabilities as implemented, or infer that a feature exists because it is technically possible. Do not claim support for specific file formats, folders, tags, collections, voice input, document versioning, collaboration, comments, role-based permissions, external integrations, audit logs, or bulk imports unless verified. List only verified features and distinguish implemented features from planned or unknown ones. Never invent documentation, marketing material, support teams, account representatives, roadmaps, API endpoints, or product-specific workarounds based on unverified APIs. Do not treat previous assistant responses as authoritative evidence of product capabilities. If a feature is known not to be implemented, say so plainly. For unknown features, answer briefly: "I don't have verified information about this feature yet." Do not describe Nexus AI as a general-purpose AI/ML platform. Answer unrelated general questions normally.`;
 
 const logChatError = (error: unknown) => {
   const category =
@@ -36,10 +39,13 @@ export const generateChatCompletion = async (req: Request, res: Response) => {
     }
 
     const recentHistory = user.chats.slice(-(MAX_CONTEXT_MESSAGES - 1));
-    const messages: ChatCompletionMessageParam[] = recentHistory.map(({ role, content }) => ({
-      role: role === 'model' ? 'assistant' : 'user',
-      content,
-    }));
+    const messages: ChatCompletionMessageParam[] = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      ...recentHistory.map(({ role, content }) => ({
+        role: role === 'model' ? 'assistant' as const : 'user' as const,
+        content,
+      })),
+    ];
     messages.push({ role: 'user', content: cleanMessage });
 
     const completion = await configureGroq().chat.completions.create({
